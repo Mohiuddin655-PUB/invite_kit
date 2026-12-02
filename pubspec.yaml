@@ -1,0 +1,16 @@
+name: invite_kit
+description: "Invite friends with a code, for any app and any backend: one code per account for life, a friend's code taken once, both rewarded once, and the friends who joined in pages (Invite.i). No external package: the backend is the app's, behind InviteRemote."
+version: 1.0.0
+publish_to: 'none'
+
+environment:
+  sdk: ^3.13.2
+
+resolution: workspace
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+dev_dependencies:
+  flutter_lints: ^6.0.0
