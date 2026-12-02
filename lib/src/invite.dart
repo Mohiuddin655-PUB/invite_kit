@@ -86,8 +86,9 @@ class Invite {
     if (clean == _code.value) return InviteResult.own;
     if (_used) return InviteResult.used;
     if (_old(rewards)) return InviteResult.expired;
+    InviteOwner? owner;
     try {
-      final owner = await _remote.owner(clean);
+      owner = await _remote.owner(clean);
       if (owner == null) return InviteResult.invalid;
       if (owner.uid == uid) return InviteResult.own;
       if (owner.uses >= rewards.max) return InviteResult.full;
@@ -100,6 +101,8 @@ class Invite {
       return InviteResult.applied;
     } on Object catch (error, stack) {
       if (_remote.unreachable(error)) return InviteResult.offline;
+      // Refused: read only now, so a code that is taken costs nothing more.
+      if (owner != null && await _mutual(owner.uid, uid)) return InviteResult.mutual;
       _config.onError?.call(error, stack, InviteErrors.apply);
       return InviteResult.failed;
     }
@@ -113,6 +116,15 @@ class Invite {
     // A friend whose app couldn't tell the owner is still paid for once seen here.
     if (page.any((f) => !f.paid)) _claim(force: true);
     return page;
+  }
+
+  /// [owner] joined with [uid]'s code.
+  Future<bool> _mutual(String owner, String uid) async {
+    try {
+      return await _remote.joinedWith(owner, uid);
+    } on Object {
+      return false;
+    }
   }
 
   bool _old(InviteRewards rewards) {

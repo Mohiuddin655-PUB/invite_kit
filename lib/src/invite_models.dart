@@ -80,6 +80,9 @@ enum InviteResult {
   /// The code brought as many friends as it may.
   full,
 
+  /// The code's owner joined with this account's code: two accounts can't pay each other.
+  mutual,
+
   /// The backend couldn't be reached.
   offline,
 
