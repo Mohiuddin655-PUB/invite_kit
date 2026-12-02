@@ -24,6 +24,9 @@ abstract final class InviteErrors {
   /// Finding or making the account's code.
   static const code = 'invite code';
 
+  /// Telling whether a friend's code may still be entered.
+  static const eligible = 'invite eligible';
+
   /// Entering a friend's code.
   static const apply = 'invite apply';
 

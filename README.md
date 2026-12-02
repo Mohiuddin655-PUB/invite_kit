@@ -15,7 +15,7 @@ Invite.i.stop();                           // signed out
 
 InviteCodeBuilder(builder: (context, code, retry) => ...);   // the account's code
 InviteRewardBuilder(builder: (context, rewards) => ...);     // what a code gives
-await Invite.i.eligible();                 // may still enter a friend's code
+InviteEligibleBuilder(builder: (context, eligible) => ...);  // may still enter a friend's code
 await Invite.i.apply('K7Q2M9XA');          // InviteResult
 await Invite.i.friends(after: last);       // a page of friends, newest first
 ```

@@ -1,6 +1,6 @@
 /// Invite friends with a code, for any app and any backend: [Invite] (one code per account for life, a friend's code
 /// entered once, both rewarded once, the friends who joined), [InviteCodeBuilder] (the account's code on screen),
-/// [InviteRewardBuilder] (what a code gives), and the
+/// [InviteRewardBuilder] (what a code gives), [InviteEligibleBuilder] (a friend's code may still be entered), and the
 /// backend behind [InviteRemote]. See README.md.
 library;
 

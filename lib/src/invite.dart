@@ -11,6 +11,7 @@ import 'invite_models.dart';
 import 'invite_remote.dart';
 
 part 'invite_code_builder.dart';
+part 'invite_eligible_builder.dart';
 
 /// Invite friends with a code: the account's one code for life, a friend's code entered once, and the friends who
 /// joined. [init] once, then [i]; [start] at sign-in, [stop] at sign-out.
@@ -38,6 +39,8 @@ class Invite {
   final _code = ValueNotifier<String?>(null);
   String? _uid;
   bool _used = false;
+  final _eligible = ValueNotifier<bool>(false);
+  bool _checking = false;
   bool _loadingRewards = false;
   Future<String?>? _making;
   Future<void>? _claiming;
@@ -68,16 +71,7 @@ class Invite {
     _uid = null;
     _code.value = null;
     _used = false;
-  }
-
-  /// The account may still enter a friend's code: none entered yet, and new enough. Throws when it can't be told.
-  Future<bool> eligible() async {
-    final uid = _uid;
-    final rewards = _rewards.value;
-    if (uid == null || rewards == null || _used || _old(rewards)) return false;
-    if (!await _remote.joined(uid)) return true;
-    await _markUsed(uid);
-    return false;
+    _eligible.value = false;
   }
 
   /// A friend's [code] entered (any case, spaces dropped): the friend's points added once it is taken.
@@ -127,6 +121,7 @@ class Invite {
   Future<void> _markUsed(String uid) async {
     if (_uid != uid) return;
     _used = true;
+    _eligible.value = false;
     await _store.write('${InviteKeys.usedOf}$uid', '1');
   }
 
