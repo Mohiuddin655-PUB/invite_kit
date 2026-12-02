@@ -102,7 +102,7 @@ class Invite {
     } on Object catch (error, stack) {
       if (_remote.unreachable(error)) return InviteResult.offline;
       // Refused: read only now, so a code that is taken costs nothing more.
-      if (owner != null && await _mutual(owner.uid, uid)) return InviteResult.mutual;
+      if (await _refusal(owner, uid) case final why?) return why;
       _config.onError?.call(error, stack, InviteErrors.apply);
       return InviteResult.failed;
     }
@@ -118,13 +118,15 @@ class Invite {
     return page;
   }
 
-  /// [owner] joined with [uid]'s code.
-  Future<bool> _mutual(String owner, String uid) async {
+  /// Why the backend refused [uid]: [owner] joined with [uid]'s code, or this phone took one; null when neither.
+  Future<InviteResult?> _refusal(InviteOwner? owner, String uid) async {
     try {
-      return await _remote.joinedWith(owner, uid);
+      if (owner != null && await _remote.joinedWith(owner.uid, uid)) return InviteResult.mutual;
+      if (await _remote.deviceUsed()) return InviteResult.used;
     } on Object {
-      return false;
+      // Unknown: reported as a failure.
     }
+    return null;
   }
 
   bool _old(InviteRewards rewards) {

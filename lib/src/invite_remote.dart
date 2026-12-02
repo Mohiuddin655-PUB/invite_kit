@@ -29,11 +29,14 @@ abstract interface class InviteRemote {
   /// [uid] entered a code already.
   Future<bool> joined(String uid);
 
+  /// This phone entered a code already, with any account.
+  Future<bool> deviceUsed();
+
   /// [owner] joined with [uid]'s code. False when not, or when [uid] may not tell.
   Future<bool> joinedWith(String owner, String uid);
 
   /// [uid] joins with [code] in one write: their friend record for [owner] (worth [InviteRewards.owner] to them),
-  /// [code]'s uses raised, and [InviteRewards.friend] added to [uid]'s points; then [owner] told (their friends' version).
+  /// [code]'s uses raised, this phone marked as used, and [InviteRewards.friend] added to [uid]'s points; then [owner] told (their friends' version).
   Future<void> join(String uid, String code, InviteOwner owner, InviteRewards rewards);
 
   /// [uid]'s friends not paid for yet.

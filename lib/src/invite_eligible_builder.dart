@@ -1,6 +1,7 @@
 part of 'invite.dart';
 
-/// Builds with whether the account may still enter a friend's code: none entered yet, and new enough. Told once, then
+/// Builds with whether the account may still enter a friend's code: none entered yet, on this phone either, and new
+/// enough. Told once, then
 /// kept: false at once after a code is taken.
 class InviteEligibleBuilder extends StatefulWidget {
   /// See [builder].
@@ -49,7 +50,10 @@ extension on Invite {
     try {
       final joined = await _remote.joined(uid);
       if (_uid != uid) return;
-      joined ? await _markUsed(uid) : _eligible.value = true;
+      if (joined) return await _markUsed(uid);
+      // Another account on this phone took one: this one may not, but it isn't marked, as the phone may change.
+      final phoneUsed = await _remote.deviceUsed();
+      if (_uid == uid) _eligible.value = !phoneUsed;
     } on Object catch (error, stack) {
       if (!_remote.unreachable(error)) _config.onError?.call(error, stack, InviteErrors.eligible);
     } finally {
