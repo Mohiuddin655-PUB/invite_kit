@@ -13,7 +13,7 @@ Invite.init(InviteConfig(remote: MyRemote(), store: MyStore(), firstSignIn: () =
 Invite.i.start(uid);                       // signed in (and onboarded)
 Invite.i.stop();                           // signed out
 
-InviteCodeBuilder(builder: (context, code, retry) => ...);   // the account's code
+InviteCodeBuilder(builder: (context, code, retry, child) => ...);   // the account's code
 InviteRewardBuilder(builder: (context, rewards) => ...);     // what a code gives
 InviteEligibleBuilder(builder: (context, eligible) => ...);  // may still enter a friend's code
 await Invite.i.apply('K7Q2M9XA');          // InviteResult

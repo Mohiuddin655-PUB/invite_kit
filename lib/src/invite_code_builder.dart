@@ -1,40 +1,45 @@
 part of 'invite.dart';
 
-/// Builds with the account's code: null while it comes; [retry] is given only when it couldn't be had.
-typedef InviteCodeWidgetBuilder = Widget Function(BuildContext context, String? code, VoidCallback? retry);
+/// Builds with the account's code: null while it comes; [retry] is given only when it couldn't be had, the same to
+/// every builder on screen; [child] is passed through, built once.
+typedef InviteCodeWidgetBuilder = Widget Function(BuildContext context, String? code, VoidCallback? retry, Widget? child);
 
 /// Shows the account's own code, making it the first time it is needed (once for the account's life).
 class InviteCodeBuilder extends StatefulWidget {
   /// See [builder].
-  const InviteCodeBuilder({super.key, required this.builder});
+  const InviteCodeBuilder({super.key, required this.builder, this.child});
 
-  /// Called with the code, and again when it changes.
+  /// Called with the code, and again when it changes or couldn't be had.
   final InviteCodeWidgetBuilder builder;
+
+  /// A part that doesn't depend on the code.
+  final Widget? child;
 
   @override
   State<InviteCodeBuilder> createState() => _InviteCodeBuilderState();
 }
 
 class _InviteCodeBuilderState extends State<InviteCodeBuilder> {
-  bool _failed = false;
-
   @override
   void initState() {
     super.initState();
-    unawaited(_make());
+    _make();
   }
 
-  Future<void> _make() async {
-    if (_failed) setState(() => _failed = false);
-    final code = await Invite.i._make();
-    if (mounted && code == null) setState(() => _failed = true);
-  }
+  void _make() => unawaited(Invite.i._make());
 
   @override
-  Widget build(BuildContext context) => ValueListenableBuilder<String?>(
-    valueListenable: Invite.i._code,
-    builder: (context, code, _) => widget.builder(context, code, code == null && _failed ? _make : null),
-  );
+  Widget build(BuildContext context) {
+    final invite = Invite.i;
+    return ListenableBuilder(
+      listenable: Listenable.merge([invite._code, invite._codeFailed]),
+      builder: (context, child) {
+        final code = invite._code.value;
+        return widget.builder(context, code, code == null && invite._codeFailed.value ? _make : null, child);
+      },
+      child: widget.child,
+    );
+  }
 }
 
 extension on Invite {
@@ -43,7 +48,14 @@ extension on Invite {
   Future<String?> _make() {
     final uid = _uid;
     if (uid == null || _code.value != null) return Future.value(_code.value);
-    return _making ??= _find(uid).whenComplete(() => _making = null);
+    if (_making case final making?) return making;
+    _codeFailed.value = false;
+    return _making = _find(uid)
+        .then((code) {
+          _codeFailed.value = code == null && _uid == uid;
+          return code;
+        })
+        .whenComplete(() => _making = null);
   }
 
   Future<String?> _find(String uid) async {

@@ -37,6 +37,7 @@ class Invite {
   final InviteConfig _config;
   final ValueNotifier<InviteRewards?> _rewards;
   final _code = ValueNotifier<String?>(null);
+  final _codeFailed = ValueNotifier<bool>(false);
   String? _uid;
   bool _used = false;
   final _eligible = ValueNotifier<bool>(false);
@@ -70,6 +71,7 @@ class Invite {
     _remote.changes.removeListener(_sync);
     _uid = null;
     _code.value = null;
+    _codeFailed.value = false;
     _used = false;
     _eligible.value = false;
   }
